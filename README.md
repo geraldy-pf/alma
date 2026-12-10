@@ -10,7 +10,7 @@ Sistem Pendukung Keputusan Kelompok (*Group Decision Support System*) berbasis *
 | :--- | :--- | :--- | :--- | :--- |
 | **Kepala Laboratorium** | `kepalalab` | `ahmad.rizki@alma.ac.id` | `password123` | Menilai kandidat, **CRUD Kriteria & Bobot**, **CRUD Kandidat**, **Jalankan Konsensus Borda**, **Publikasi SK Keputusan**, Kelola Periode & Akun Penilai |
 | **Dosen Pengampu Praktikum** | `dosen` | `sinta.wulandari@alma.ac.id` | `password123` | Menilai kandidat secara independen, melihat profil kandidat, **Kelola Deskripsi & Rubrik Indikator Kriteria (Skala 1–5)**, lihat MOORA & Laporan |
-| **Koordinator Asisten Laboratorium** | `koordinator` | `dimas.pratama@alma.ac.id` | `password123` | Menilai kandidat secara independen, **CRUD Data Kandidat & Verifikasi Administrasi**, lihat MOORA, Konsensus Borda, Keputusan & Laporan |
+| **Laboran** | `laboran` | `dimas.pratama@alma.ac.id` | `password123` | Menilai kandidat secara independen, **CRUD Data Kandidat & Verifikasi Administrasi**, lihat MOORA, Konsensus Borda, Keputusan & Laporan |
 
 ---
 

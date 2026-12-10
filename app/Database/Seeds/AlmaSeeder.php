@@ -54,9 +54,9 @@ class AlmaSeeder extends Seeder
             ],
             [
                 'id'                   => 3,
-                'slug'                 => 'koordinator_aslab',
-                'name'                 => 'Koordinator Asisten Laboratorium',
-                'description'          => 'Pengelola operasional rekrutmen asisten: mengelola pendaftaran & CRUD data kandidat asisten, memverifikasi berkas, serta memberikan penilaian individual independen.',
+                'slug'                 => 'laboran',
+                'name'                 => 'Laboran',
+                'description'          => 'Pengelola operasional laboratorium & rekrutmen asisten: mengelola pendaftaran & CRUD data kandidat asisten, memverifikasi berkas, serta memberikan penilaian individual independen.',
                 'can_crud_criteria'    => 0,
                 'can_edit_rubric'      => 0,
                 'can_crud_candidates'  => 1,
@@ -105,7 +105,7 @@ class AlmaSeeder extends Seeder
             [
                 'id'            => 3,
                 'role_id'       => 3,
-                'username'      => 'koordinator',
+                'username'      => 'laboran',
                 'email'         => 'dimas.pratama@alma.ac.id',
                 'password_hash' => $passwordHash,
                 'full_name'     => 'Dimas Pratama, S.Kom.',
@@ -392,8 +392,8 @@ class AlmaSeeder extends Seeder
         ];
         $this->db->table('criteria')->insertBatch($criteria);
 
-        // 6. Seed Evaluations: 2 completed (Kepala Lab & Dosen Pengampu), 1 waiting (Koordinator Aslab)
-        // Matches Screenshot 1 & 2 ("2 dari 3 penilai", 67%, Koordinator belum mengisi)
+        // 6. Seed Evaluations: 2 completed (Kepala Lab & Dosen Pengampu), 1 waiting (Laboran)
+        // Matches Screenshot 1 & 2 ("2 dari 3 penilai", 67%, Laboran belum mengisi)
         $eval1Time = date('Y-m-d 08:30:00');
         $eval2Time = date('Y-m-d 09:42:00');
 
@@ -535,7 +535,7 @@ class AlmaSeeder extends Seeder
                 'user_id'    => 1,
                 'period_id'  => 1,
                 'title'      => '8 Kandidat Siap Dinilai',
-                'message'    => 'Koordinator Asisten telah memverifikasi 8 kandidat aktif pada periode Semester Ganjil 2025/2026.',
+                'message'    => 'Laboran telah memverifikasi 8 kandidat aktif pada periode Semester Ganjil 2025/2026.',
                 'type'       => 'info',
                 'action_url' => 'kandidat',
                 'is_read'    => 1,
@@ -545,7 +545,7 @@ class AlmaSeeder extends Seeder
                 'user_id'    => 2,
                 'period_id'  => 1,
                 'title'      => 'Penilaian Anda Tersimpan',
-                'message'    => 'Peringkat MOORA individual Anda telah dihitung otomatis. Menunggu Koordinator Asisten menyelesaikan penilaian.',
+                'message'    => 'Peringkat MOORA individual Anda telah dihitung otomatis. Menunggu Laboran menyelesaikan penilaian.',
                 'type'       => 'success',
                 'action_url' => 'peringkat-moora',
                 'is_read'    => 0,

@@ -510,7 +510,7 @@ $canManage = alma_can('can_manage_settings');
             </div>
             <div class="modal-body">
                 <p style="margin:0;color:#475569;font-size:13.5px;line-height:1.6;">
-                    Seluruh perubahan sementara akan dikembalikan ke data awal (8 kandidat, 6 kriteria, Kepala Lab & Dosen Pengampu selesai menilai, menunggu Koordinator Asisten).
+                    Seluruh perubahan sementara akan dikembalikan ke data awal (8 kandidat, 6 kriteria, Kepala Lab & Dosen Pengampu selesai menilai, menunggu Laboran).
                 </p>
             </div>
             <div class="modal-footer">

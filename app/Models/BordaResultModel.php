@@ -24,12 +24,16 @@ class BordaResultModel extends Model
     ];
 
     /**
-     * Core GDSS Borda Voting Aggregation Engine (MVC Domain Logic)
+     * Mesin Agregasi Konsensus Kelompok GDSS Menggunakan Borda Voting (Sesuai Praktikum 7)
      *
-     * Formula:
-     * Poin(r_{i,d}) = M - r_{i,d} + 1
-     * TotalBorda_i  = sum_{d=1..D} Poin(r_{i,d})
-     * Weight_i      = TotalBorda_i / sum_{k=1..M} TotalBorda_k
+     * Tahapan Perhitungan (mengikuti rumus Excel Sheet GDSS):
+     * 1. Tentukan Bobot Borda per peringkat (untuk M kandidat aktif):
+     *    BobotBorda(r) = M - r + 1  (Peringkat #1 = M, #2 = M-1, ..., #M = 1)
+     * 2. Hitung kontribusi skor Borda dari tiap Pengambil Keputusan (DM):
+     *    Kontribusi(i, d) = SkorPreferensi_MOORA(i, d) * BobotBorda(rank(i, d))
+     * 3. Poin Borda kandidat i = Jumlah Kontribusi(i, d) dari seluruh DM
+     * 4. Nilai Borda kandidat i = Poin Borda_i / Total seluruh Poin Borda semua kandidat
+     * 5. Urutkan kandidat berdasarkan Nilai/Poin Borda tertinggi -> Ranking Akhir
      */
     public function executeConsensus(int $periodId, int $triggeredByUserId): array
     {
@@ -38,6 +42,7 @@ class BordaResultModel extends Model
         $candidateModel = new CandidateModel();
         $mooraModel     = new MooraResultModel();
 
+        // 1. Validasi periode seleksi dan daftar Pengambil Keputusan (DM) aktif
         $period = $periodModel->find($periodId);
         if (! $period) {
             throw new RuntimeException('Periode seleksi tidak ditemukan.');
@@ -48,6 +53,7 @@ class BordaResultModel extends Model
             throw new RuntimeException('Tidak ada pengambil keputusan aktif.');
         }
 
+        // 2. Pastikan seluruh DM sudah menyelesaikan penilaian dan sinkronkan hasil MOORA terbaru
         foreach ($dms as $dm) {
             if ($dm['eval_status'] !== 'selesai') {
                 throw new RuntimeException('Seluruh pengambil keputusan harus menyelesaikan penilaian individual sebelum Konsensus Borda dijalankan.');
@@ -55,6 +61,7 @@ class BordaResultModel extends Model
             $mooraModel->calculateForEvaluator($periodId, (int) $dm['id'], true);
         }
 
+        // 3. Ambil seluruh kandidat aktif dan hasil peringkat MOORA masing-masing DM
         $candidates = $candidateModel->getActiveByPeriod($periodId);
         $m          = count($candidates);
         if ($m === 0) {
@@ -70,10 +77,11 @@ class BordaResultModel extends Model
         $aggregated       = [];
         $grandTotalPoints = 0.0;
 
+        // 4. Hitung kontribusi GDSS Borda per DM: Skor Preferensi MOORA (Yi) x Bobot Borda(rank)
         foreach ($candidates as $cand) {
             $cid         = (int) $cand['id'];
-            $totalPoints = 0.0;
-            $sumMoora    = 0.0;
+            $totalPoints = 0.0; // Total Poin Borda gabungan dari semua DM (Sigma Yi * BobotBorda)
+            $sumMoora    = 0.0; // Disimpan internal untuk kompatibilitas kolom database
             $dmCount     = count($dms);
             $details     = [];
 
@@ -82,7 +90,12 @@ class BordaResultModel extends Model
                 $mr     = $mooraByCandEval[$cid][$evalId] ?? null;
                 $rank   = $mr ? (int) $mr['rank_position'] : $m;
                 $yi     = $mr ? (float) $mr['optimization_value'] : 0.0;
-                $points = max(1, $m - $rank + 1);
+
+                // Bobot Borda berdasarkan peringkat MOORA: M - rank + 1 (Rank 1 = M, Rank M = 1)
+                $bordaWeight = max(1, $m - $rank + 1);
+
+                // Rumus Excel GDSS: Kontribusi = Skor Preferensi (Yi MOORA) x Bobot Borda(rank)
+                $points = round($yi * $bordaWeight, 6);
 
                 $totalPoints += $points;
                 $sumMoora    += $yi;
@@ -93,12 +106,14 @@ class BordaResultModel extends Model
                     'evaluator_initials' => $dm['initials'],
                     'role_name'          => $dm['role_name'],
                     'rank'               => $rank,
+                    'borda_weight'       => $bordaWeight,
                     'points'             => $points,
                     'moora_yi'           => round($yi, 6),
                 ];
             }
 
             $avgMoora          = $dmCount > 0 ? ($sumMoora / $dmCount) : 0.0;
+            $totalPoints       = round($totalPoints, 6);
             $grandTotalPoints += $totalPoints;
 
             $aggregated[] = [
@@ -114,12 +129,10 @@ class BordaResultModel extends Model
             ];
         }
 
+        // 5. Urutkan kandidat: Poin Borda tertinggi -> jika seri cek IPK -> Kode kandidat
         usort($aggregated, static function (array $a, array $b): int {
             if (abs($b['total_borda_points'] - $a['total_borda_points']) > 1e-9) {
                 return $b['total_borda_points'] <=> $a['total_borda_points'];
-            }
-            if (abs($b['avg_moora_score'] - $a['avg_moora_score']) > 1e-9) {
-                return $b['avg_moora_score'] <=> $a['avg_moora_score'];
             }
             if (abs($b['ipk'] - $a['ipk']) > 1e-9) {
                 return $b['ipk'] <=> $a['ipk'];
@@ -127,6 +140,7 @@ class BordaResultModel extends Model
             return strcmp($a['code'], $b['code']);
         });
 
+        // 6. Hitung bobot konsensus Borda dan tetapkan status kelulusan sesuai kuota penerimaan
         $quota = max(1, (int) ($period['quota'] ?? 4));
         $now   = date('Y-m-d H:i:s');
         $batch = [];
@@ -134,6 +148,7 @@ class BordaResultModel extends Model
         foreach ($aggregated as $idx => &$item) {
             $finalRank   = $idx + 1;
             $weightScore = $grandTotalPoints > 0 ? ($item['total_borda_points'] / $grandTotalPoints) : 0.0;
+            // Rank 1..kuota = terpilih, 2 peringkat berikutnya = cadangan, sisanya = tidak_terpilih
             $status      = $finalRank <= $quota ? 'terpilih' : ($finalRank <= ($quota + 2) ? 'cadangan' : 'tidak_terpilih');
 
             $item['final_rank']         = $finalRank;
@@ -154,6 +169,7 @@ class BordaResultModel extends Model
         }
         unset($item);
 
+        // 7. Simpan hasil konsensus ke tabel borda_results dan perbarui status periode menjadi 'konsensus'
         $this->db->transStart();
         $this->where('period_id', $periodId)->delete();
         if (! empty($batch)) {

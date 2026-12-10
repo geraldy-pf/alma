@@ -96,7 +96,7 @@ $accepted   = array_filter($bordaResults, static fn($r) => $r['decision_status']
                 <div style="font-size:16px;font-weight:800;color:#0F172A;"><?= esc($acc['full_name']) ?></div>
                 <div style="font-size:12.5px;color:#64748B;margin-bottom:12px;"><?= esc($acc['nim']) ?> · <?= esc($acc['study_program']) ?></div>
                 <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid #F1F5F9;font-size:12px;">
-                    <span style="color:#64748B;">Total Poin Borda: <strong style="color:#0F172A;"><?= number_format((float) $acc['total_borda_points'], 0) ?></strong></span>
+                    <span style="color:#64748B;">Poin Borda: <strong style="color:#0F172A;"><?= number_format((float) $acc['total_borda_points'], 4) ?></strong></span>
                     <span style="color:#64748B;">IPK: <strong style="color:var(--primary);"><?= number_format((float) $acc['ipk'], 2) ?></strong></span>
                 </div>
             </div>
@@ -119,8 +119,7 @@ $accepted   = array_filter($bordaResults, static fn($r) => $r['decision_status']
                         <th>Kode & NIM</th>
                         <th>Nama Kandidat</th>
                         <th>Program Studi</th>
-                        <th>Total Poin Borda</th>
-                        <th>Rata-rata MOORA</th>
+                        <th>Poin Borda</th>
                         <th>Status Keputusan</th>
                     </tr>
                 </thead>
@@ -135,8 +134,7 @@ $accepted   = array_filter($bordaResults, static fn($r) => $r['decision_status']
                             </td>
                             <td style="font-weight:700;color:#0F172A;"><?= esc($row['full_name']) ?></td>
                             <td><?= esc($row['study_program']) ?></td>
-                            <td style="font-weight:800;color:var(--primary);"><?= number_format((float) $row['total_borda_points'], 0) ?> poin</td>
-                            <td style="font-variant-numeric:tabular-nums;"><?= number_format((float) $row['avg_moora_score'], 4) ?></td>
+                            <td style="font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums;"><?= number_format((float) $row['total_borda_points'], 4) ?></td>
                             <td>
                                 <?php if ($row['decision_status'] === 'terpilih'): ?>
                                     <span class="badge badge-emerald">

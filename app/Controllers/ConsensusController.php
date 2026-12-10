@@ -45,6 +45,7 @@ class ConsensusController extends BaseController
         $userId   = (int) ($this->currentUser['id'] ?? 0);
 
         try {
+            // Jalankan agregasi Konsensus Borda dari peringkat MOORA ketiga Pengambil Keputusan
             $results = (new BordaResultModel())->executeConsensus($periodId, $userId);
             $topName = $results[0]['full_name'] ?? '-';
 

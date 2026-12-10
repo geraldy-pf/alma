@@ -91,12 +91,12 @@ $isPublished = ($activePeriod['status'] ?? '') === 'dipublikasikan';
     <details class="formula-details" <?= $hasResults ? '' : 'open' ?>>
         <summary>
             <svg class="details-chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-            <span>Aturan pemberian poin Borda Voting</span>
+            <span>Aturan perhitungan GDSS Borda Voting</span>
         </summary>
         <div style="margin-top:10px;font-size:12.5px;color:#64748B;line-height:1.65;">
-            Untuk <strong>M = <?= (int) $activeCandidates ?></strong> kandidat aktif, peringkat ke-<strong>r</strong> dari setiap pengambil keputusan memperoleh poin sebesar <code>Poin(r) = M − r + 1</code>
-            (Peringkat #1 = <?= (int) $activeCandidates ?> poin, Peringkat #2 = <?= max(1, (int) $activeCandidates - 1) ?> poin, ..., Peringkat #<?= (int) $activeCandidates ?> = 1 poin).
-            Total poin Borda dijumlahkan dari seluruh penilai. Jika terjadi nilai poin seri, <em>tie-breaker</em> ditentukan berdasarkan rata-rata nilai optimasi MOORA tertinggi.
+            Untuk <strong>M = <?= (int) $activeCandidates ?></strong> kandidat aktif, peringkat ke-<strong>r</strong> memiliki bobot Borda <code>Bobot(r) = M − r + 1</code>
+            (Peringkat #1 = <?= (int) $activeCandidates ?>, #2 = <?= max(1, (int) $activeCandidates - 1) ?>, ..., #<?= (int) $activeCandidates ?> = 1).
+            Kontribusi setiap penilai dihitung dari <code>Nilai Optimasi MOORA (Yi) × Bobot(r)</code>, lalu dijumlahkan menjadi <strong>Poin Borda</strong> tiap kandidat (<code>Σ Yi × Bobot(r)</code>) untuk menentukan peringkat akhir.
         </div>
     </details>
 </div>
@@ -119,11 +119,9 @@ $isPublished = ($activePeriod['status'] ?? '') === 'dipublikasikan';
                     <th style="width:95px;">Rank Akhir</th>
                     <th>Kandidat</th>
                     <?php foreach ($dms as $dm): ?>
-                        <th>Rank <?= esc($dm['initials']) ?> (Poin)</th>
+                        <th>Rank <?= esc($dm['initials']) ?> (Skor × Bobot)</th>
                     <?php endforeach; ?>
-                    <th>Total Poin Borda</th>
-                    <th>Bobot Borda</th>
-                    <th>Avg MOORA</th>
+                    <th>Poin Borda</th>
                     <th>Rekomendasi</th>
                 </tr>
             </thead>
@@ -148,17 +146,15 @@ $isPublished = ($activePeriod['status'] ?? '') === 'dipublikasikan';
                             <td>
                                 <?php if ($det): ?>
                                     <span style="font-weight:700;">#<?= (int) $det['rank'] ?></span>
-                                    <span style="color:#059669;font-size:12px;font-weight:600;">(+<?= (int) $det['points'] ?>)</span>
+                                    <span style="color:#059669;font-size:12px;font-weight:600;" title="Yi (<?= number_format((float) ($det['moora_yi'] ?? 0), 4) ?>) × Bobot (<?= (int) ($det['borda_weight'] ?? 0) ?>)">(+<?= number_format((float) $det['points'], 4) ?>)</span>
                                 <?php else: ?>
                                     -
                                 <?php endif; ?>
                             </td>
                         <?php endforeach; ?>
-                        <td style="font-weight:800;font-size:15px;color:var(--primary);">
-                            <?= number_format((float) $row['total_borda_points'], 0) ?> poin
+                        <td style="font-weight:800;font-size:15px;color:var(--primary);font-variant-numeric:tabular-nums;">
+                            <?= number_format((float) $row['total_borda_points'], 4) ?>
                         </td>
-                        <td style="font-variant-numeric:tabular-nums;"><?= number_format((float) $row['borda_weight_score'], 4) ?></td>
-                        <td style="font-variant-numeric:tabular-nums;color:#64748B;"><?= number_format((float) $row['avg_moora_score'], 4) ?></td>
                         <td>
                             <?php if ($row['decision_status'] === 'terpilih'): ?>
                                 <span class="badge badge-emerald">Utama (Kuota)</span>

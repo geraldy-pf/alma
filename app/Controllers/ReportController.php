@@ -87,9 +87,7 @@ class ReportController extends BaseController
                 $headers[] = 'Rank MOORA (' . $dm['role_name'] . ')';
                 $headers[] = 'Poin Borda (' . $dm['initials'] . ')';
             }
-            $headers[] = 'Total Poin Borda';
-            $headers[] = 'Bobot Konsensus';
-            $headers[] = 'Rata-rata Nilai Optimasi MOORA';
+            $headers[] = 'Poin Borda';
             $headers[] = 'Status Keputusan';
             fputcsv($fh, $headers);
 
@@ -109,11 +107,9 @@ class ReportController extends BaseController
                 foreach ($ctx['dms'] as $dm) {
                     $det    = $detailMap[(int) $dm['id']] ?? null;
                     $line[] = $det ? $det['rank'] : '-';
-                    $line[] = $det ? $det['points'] : '-';
+                    $line[] = $det ? number_format((float) $det['points'], 4, '.', '') : '-';
                 }
-                $line[] = $row['total_borda_points'];
-                $line[] = number_format((float) $row['borda_weight_score'], 4, '.', '');
-                $line[] = number_format((float) $row['avg_moora_score'], 4, '.', '');
+                $line[] = number_format((float) $row['total_borda_points'], 4, '.', '');
                 $line[] = strtoupper(str_replace('_', ' ', $row['decision_status']));
                 fputcsv($fh, $line);
             }

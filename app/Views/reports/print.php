@@ -157,9 +157,7 @@
                 <th style="width:80px;">Peringkat</th>
                 <th>Kode & NIM</th>
                 <th>Nama Kandidat</th>
-                <th>Total Poin Borda</th>
-                <th>Bobot Borda</th>
-                <th>Rata-rata MOORA</th>
+                <th>Poin Borda</th>
                 <th>Status Keputusan</th>
             </tr>
         </thead>
@@ -169,9 +167,7 @@
                     <td><strong>#<?= (int) $br['final_rank'] ?></strong></td>
                     <td><?= esc($br['code']) ?> / <?= esc($br['nim']) ?></td>
                     <td><strong><?= esc($br['full_name']) ?></strong></td>
-                    <td><?= number_format((float) $br['total_borda_points'], 0) ?> poin</td>
-                    <td><?= number_format((float) $br['borda_weight_score'], 4) ?></td>
-                    <td><?= number_format((float) $br['avg_moora_score'], 4) ?></td>
+                    <td><?= number_format((float) $br['total_borda_points'], 4) ?></td>
                     <td><strong><?= strtoupper(str_replace('_', ' ', esc($br['decision_status']))) ?></strong></td>
                 </tr>
             <?php endforeach; ?>

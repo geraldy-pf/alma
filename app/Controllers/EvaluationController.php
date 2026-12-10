@@ -133,12 +133,15 @@ class EvaluationController extends BaseController
             return redirect()->back()->withInput()->with('error', "Masih terdapat {$missingCount} sel nilai yang belum diisi. Lengkapi seluruh nilai kandidat sebelum mengirim penilaian final.");
         }
 
+        // Simpan skor matriks ke database (tabel evaluations & evaluation_scores)
         $newStatus = $action === 'finalize' ? 'selesai' : (empty($batch) ? 'belum_mengisi' : 'draft');
         $this->evaluationModel->saveMatrixScores($evalId, $batch, $newStatus, $evalNotes ?: null);
 
+        // Jika DM memilih Kirim & Finalisasi, langsung jalankan perhitungan MOORA untuk DM ini
         if ($action === 'finalize') {
             (new MooraResultModel())->calculateForEvaluator($periodId, $userId, true);
 
+            // Cek progres apakah ketiga DM sudah selesai menilai agar siap masuk ke Konsensus Borda
             $dms     = $this->userModel->getDecisionMakers($periodId);
             $doneDms = count(array_filter($dms, static fn($d) => $d['eval_status'] === 'selesai'));
             $allDone = ($doneDms === count($dms) && count($dms) > 0);

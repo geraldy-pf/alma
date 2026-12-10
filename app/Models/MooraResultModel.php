@@ -22,14 +22,14 @@ class MooraResultModel extends Model
     ];
 
     /**
-     * Core MOORA Mathematical Calculation Engine (MVC Domain Logic)
+     * Mesin Perhitungan Matematis MOORA Individual (Logika Domain MVC)
      *
-     * Steps:
-     * 1. Decision Matrix X = [x_{ij}]
-     * 2. Vector Normalization: x*_{ij} = x_{ij} / sqrt( sum_{i=1..m} x_{ij}^2 )
-     * 3. Weighted Normalized Matrix: v_{ij} = w_j * x*_{ij}
-     * 4. Multi-Objective Optimization Value: y_i = sum_{j in Benefit} v_{ij} - sum_{j in Cost} v_{ij}
-     * 5. Ranking sorted by y_i descending
+     * Tahapan Perhitungan:
+     * 1. Pembentukan Matriks Keputusan (X) = [x_ij] dari skor penilai (skala 1-5)
+     * 2. Normalisasi Rasio Vektor (X*): x*_ij = x_ij / akar(jumlah kuadrat x_ij per kriteria)
+     * 3. Matriks Normalisasi Terbobot (V): v_ij = bobot_normalisasi * x*_ij
+     * 4. Nilai Optimasi Multiobjektif (Yi): Yi = Total Nilai Benefit - Total Nilai Cost
+     * 5. Perangkingan: Urutkan nilai Yi dari terbesar ke terkecil dan simpan ke tabel moora_results
      */
     public function calculateForEvaluator(int $periodId, int $evaluatorId, bool $persist = true): array
     {
@@ -38,6 +38,7 @@ class MooraResultModel extends Model
         $evalModel      = new EvaluationModel();
         $scoreModel     = new EvaluationScoreModel();
 
+        // Ambil daftar kandidat aktif, kriteria terurut, dan data evaluasi milik penilai (DM)
         $candidates = $candidateModel->getActiveByPeriod($periodId);
         $criteria   = $criteriaModel->getByPeriodOrdered($periodId);
         $evaluation = $evalModel->findByPeriodAndEvaluator($periodId, $evaluatorId);
@@ -71,49 +72,52 @@ class MooraResultModel extends Model
             ];
         }
 
+        // Tahap 1: Susun Matriks Keputusan (X) -> $rawMatrix[id_kandidat][id_kriteria] = skor
         $rawMatrix = [];
         foreach ($scoreRows as $row) {
             $rawMatrix[(int) $row['candidate_id']][(int) $row['criterion_id']] = (float) $row['score'];
         }
 
+        // Hitung total bobot kriteria (umumnya 100%) untuk konversi ke bobot desimal (wj)
         $totalWeight = $criteriaModel->calculateTotalWeight($criteria);
         if ($totalWeight <= 0) {
             $totalWeight = 100.0;
         }
 
-        // Step 1: Denominator per criterion sqrt(sum(x_ij^2))
+        // Tahap 2a: Hitung pembagi vektor per kriteria = sqrt(sigma x_ij^2)
         $denominators = [];
         foreach ($criteria as $c) {
             $cid   = (int) $c['id'];
             $sumSq = 0.0;
             foreach ($candidates as $cand) {
                 $val    = $rawMatrix[(int) $cand['id']][$cid] ?? 0.0;
-                $sumSq += ($val * $val);
+                $sumSq += ($val * $val); // Kuadratkan skor kandidat
             }
-            $denominators[$cid] = $sumSq > 0 ? sqrt($sumSq) : 0.0;
+            $denominators[$cid] = $sumSq > 0 ? sqrt($sumSq) : 0.0; // Akar kuadrat total
         }
 
-        // Step 2, 3, 4: Normalization, Weighting, Optimization (Benefit - Cost)
+        // Tahap 2b, 3, & 4: Normalisasi Matriks (X*), Matriks Terbobot (V), & Nilai Optimasi (Yi)
         $normMatrix   = [];
         $weightMatrix = [];
         $results      = [];
 
         foreach ($candidates as $cand) {
             $candId     = (int) $cand['id'];
-            $benefitSum = 0.0;
-            $costSum    = 0.0;
+            $benefitSum = 0.0; // Total nilai terbobot kriteria Benefit (Max)
+            $costSum    = 0.0; // Total nilai terbobot kriteria Cost (Min)
 
             foreach ($criteria as $c) {
                 $cid   = (int) $c['id'];
-                $wNorm = ((float) $c['weight']) / $totalWeight;
+                $wNorm = ((float) $c['weight']) / $totalWeight; // Bobot desimal (misal 20% -> 0.20)
                 $xij   = $rawMatrix[$candId][$cid] ?? 0.0;
                 $denom = $denominators[$cid];
-                $xNorm = $denom > 0 ? ($xij / $denom) : 0.0;
-                $vVal  = $wNorm * $xNorm;
+                $xNorm = $denom > 0 ? ($xij / $denom) : 0.0;    // Normalisasi: x_ij / pembagi
+                $vVal  = $wNorm * $xNorm;                       // Terbobot: w_j * x*_ij
 
                 $normMatrix[$candId][$cid]   = $xNorm;
                 $weightMatrix[$candId][$cid] = $vVal;
 
+                // Pisahkan penjumlahan antara atribut Cost dan Benefit
                 if ($c['attribute'] === 'cost') {
                     $costSum += $vVal;
                 } else {
@@ -121,6 +125,7 @@ class MooraResultModel extends Model
                 }
             }
 
+            // Hitung Nilai Optimasi Akhir MOORA: Yi = Sigma Benefit - Sigma Cost
             $yi = $benefitSum - $costSum;
 
             $results[] = [
@@ -136,7 +141,7 @@ class MooraResultModel extends Model
             ];
         }
 
-        // Step 5: Sort descending by optimization_value, tie-break by benefit_value, IPK, code
+        // Tahap 5: Urutkan peringkat berdasarkan Yi tertinggi (jika seri: cek Benefit -> IPK -> Kode)
         usort($results, static function (array $a, array $b): int {
             if (abs($b['optimization_value'] - $a['optimization_value']) > 1e-9) {
                 return $b['optimization_value'] <=> $a['optimization_value'];
@@ -150,12 +155,14 @@ class MooraResultModel extends Model
             return strcmp($a['code'], $b['code']);
         });
 
+        // Tetapkan nomor peringkat (#1, #2, dst.)
         $now = date('Y-m-d H:i:s');
         foreach ($results as $idx => &$res) {
             $res['rank_position'] = $idx + 1;
         }
         unset($res);
 
+        // Simpan hasil perhitungan permanen ke tabel moora_results jika status evaluasi sudah 'selesai'
         if ($persist && $evaluation['status'] === 'selesai') {
             $this->db->transStart();
             $this->where('period_id', $periodId)

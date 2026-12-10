@@ -87,7 +87,7 @@ $flashError   = session()->getFlashdata('error');
                     <rect x="34" y="128" width="44" height="54" rx="7" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2"/>
                 </g>
 
-                <!-- Right Character Vector (Dosen / Koordinator Asisten with Laptop) -->
+                <!-- Right Character Vector (Dosen / Laboran with Laptop) -->
                 <g transform="translate(362, 144)">
                     <!-- Body / Academic Cardigan -->
                     <path d="M22 122C22 98 38 86 60 86C82 86 98 98 98 122L104 198H16L22 122Z" fill="#F97316"/>
@@ -118,7 +118,7 @@ $flashError   = session()->getFlashdata('error');
             </div>
             <h2 style="font-size:26px;font-weight:800;margin:0 0 8px;letter-spacing:-0.02em;">Asisten terbaik, dari keputusan bersama.</h2>
             <p style="margin:0;font-size:13.5px;color:rgba(255,255,255,0.82);max-width:490px;line-height:1.6;">
-                Sistem Pendukung Keputusan Kelompok (GDSS) yang menggabungkan penilaian independen Kepala Laboratorium, Dosen Pengampu Praktikum, dan Koordinator Asisten secara transparan dan akuntabel.
+                Sistem Pendukung Keputusan Kelompok (GDSS) yang menggabungkan penilaian independen Kepala Laboratorium, Dosen Pengampu Praktikum, dan Laboran secara transparan dan akuntabel.
             </p>
         </div>
     </section>

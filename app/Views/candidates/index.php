@@ -114,7 +114,7 @@ $activeCount = count(array_filter($candidates, static fn($c) => $c['status'] ===
         <div style="padding:14px 24px;border-top:1px solid var(--border-light);">
             <div class="info-banner">
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 16v-4m0-4h.01"/></svg>
-                <span>Role Anda (<strong><?= esc($currentUser['role_name'] ?? '') ?></strong>) memiliki akses tinjau profil akademik kandidat. Pengelolaan CRUD daftar kandidat dilakukan oleh <strong>Koordinator Asisten Laboratorium</strong> dan <strong>Kepala Laboratorium</strong>.</span>
+                <span>Role Anda (<strong><?= esc($currentUser['role_name'] ?? '') ?></strong>) memiliki akses tinjau profil akademik kandidat. Pengelolaan CRUD daftar kandidat dilakukan oleh <strong>Laboran</strong> dan <strong>Kepala Laboratorium</strong>.</span>
             </div>
         </div>
     <?php endif; ?>

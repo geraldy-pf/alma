@@ -65,7 +65,7 @@ CREATE TABLE `borda_results` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `period_id` int(10) unsigned NOT NULL,
   `candidate_id` int(10) unsigned NOT NULL,
-  `total_borda_points` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `total_borda_points` decimal(12,6) NOT NULL DEFAULT 0.000000,
   `borda_weight_score` decimal(10,6) NOT NULL DEFAULT 0.000000,
   `avg_moora_score` decimal(10,6) NOT NULL DEFAULT 0.000000,
   `rank_details_json` text DEFAULT NULL,
@@ -342,7 +342,7 @@ CREATE TABLE `notifications` (
 
 LOCK TABLES `notifications` WRITE;
 /*!40000 ALTER TABLE `notifications` DISABLE KEYS */;
-INSERT INTO `notifications` VALUES (1,1,1,'Penilaian Dosen Pengampu Selesai','Sinta Wulandari, M.Kom. telah mengirimkan penilaian individual untuk 8 kandidat. Menunggu 1 penilai lagi untuk Konsensus Borda.','success','konsensus-borda',0,'2026-11-25 09:42:00'),(2,1,1,'8 Kandidat Siap Dinilai','Koordinator Asisten telah memverifikasi 8 kandidat aktif pada periode Semester Ganjil 2025/2026.','info','kandidat',1,'2026-11-23 14:20:00'),(3,2,1,'Penilaian Anda Tersimpan','Peringkat MOORA individual Anda telah dihitung otomatis. Menunggu Koordinator Asisten menyelesaikan penilaian.','success','peringkat-moora',0,'2026-11-25 09:42:00'),(4,3,1,'Menunggu Penilaian Individual Anda','Kepala Laboratorium dan Dosen Pengampu telah menyelesaikan penilaian. Segera lengkapi penilaian Anda agar Konsensus Borda dapat dijalankan.','warning','penilaian-individual',0,'2026-11-25 09:42:00');
+INSERT INTO `notifications` VALUES (1,1,1,'Penilaian Dosen Pengampu Selesai','Sinta Wulandari, M.Kom. telah mengirimkan penilaian individual untuk 8 kandidat. Menunggu 1 penilai lagi untuk Konsensus Borda.','success','konsensus-borda',0,'2026-11-25 09:42:00'),(2,1,1,'8 Kandidat Siap Dinilai','Laboran telah memverifikasi 8 kandidat aktif pada periode Semester Ganjil 2025/2026.','info','kandidat',1,'2026-11-23 14:20:00'),(3,2,1,'Penilaian Anda Tersimpan','Peringkat MOORA individual Anda telah dihitung otomatis. Menunggu Laboran menyelesaikan penilaian.','success','peringkat-moora',0,'2026-11-25 09:42:00'),(4,3,1,'Menunggu Penilaian Individual Anda','Kepala Laboratorium dan Dosen Pengampu telah menyelesaikan penilaian. Segera lengkapi penilaian Anda agar Konsensus Borda dapat dijalankan.','warning','penilaian-individual',0,'2026-11-25 09:42:00');
 /*!40000 ALTER TABLE `notifications` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -377,7 +377,7 @@ CREATE TABLE `roles` (
 
 LOCK TABLES `roles` WRITE;
 /*!40000 ALTER TABLE `roles` DISABLE KEYS */;
-INSERT INTO `roles` VALUES (1,'kepala_lab','Kepala Laboratorium','Otoritas tertinggi laboratorium: mengelola kriteria & bobot, kandidat, menilai kandidat, menjalankan konsensus Borda, mempublikasikan SK keputusan, serta mengelola akun & periode.',1,1,1,1,1,1,'2026-11-25 18:25:48','2026-11-25 18:25:48'),(2,'dosen_pengampu','Dosen Pengampu Praktikum','Penilai akademik praktikum: menyusun/memperbarui deskripsi & rubrik indikator kriteria akademik, meninjau profil kandidat, dan memberikan penilaian individual independen.',0,1,0,0,0,0,'2026-11-25 18:25:48','2026-11-25 18:25:48'),(3,'koordinator_aslab','Koordinator Asisten Laboratorium','Pengelola operasional rekrutmen asisten: mengelola pendaftaran & CRUD data kandidat asisten, memverifikasi berkas, serta memberikan penilaian individual independen.',0,0,1,0,0,0,'2026-11-25 18:25:48','2026-11-25 18:25:48');
+INSERT INTO `roles` VALUES (1,'kepala_lab','Kepala Laboratorium','Otoritas tertinggi laboratorium: mengelola kriteria & bobot, kandidat, menilai kandidat, menjalankan konsensus Borda, mempublikasikan SK keputusan, serta mengelola akun & periode.',1,1,1,1,1,1,'2026-11-25 18:25:48','2026-11-25 18:25:48'),(2,'dosen_pengampu','Dosen Pengampu Praktikum','Penilai akademik praktikum: menyusun/memperbarui deskripsi & rubrik indikator kriteria akademik, meninjau profil kandidat, dan memberikan penilaian individual independen.',0,1,0,0,0,0,'2026-11-25 18:25:48','2026-11-25 18:25:48'),(3,'laboran','Laboran','Pengelola operasional laboratorium & rekrutmen asisten: mengelola pendaftaran & CRUD data kandidat asisten, memverifikasi berkas, serta memberikan penilaian individual independen.',0,0,1,0,0,0,'2026-11-25 18:25:48','2026-11-25 18:25:48');
 /*!40000 ALTER TABLE `roles` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -460,7 +460,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,1,'kepalalab','ahmad.rizki@alma.ac.id','$2y$10$Nge2WWBe4SwogQBHKfVBfee8k8vlLN2NXxKDkgrsEOL87yx9xD3Hu','Dr. Ahmad Rizki, M.Kom.','Pak Ahmad','198204152008121002','AR','blue',1,NULL,'2026-11-25 18:25:48','2026-11-25 18:25:48'),(2,2,'dosen','sinta.wulandari@alma.ac.id','$2y$10$Nge2WWBe4SwogQBHKfVBfee8k8vlLN2NXxKDkgrsEOL87yx9xD3Hu','Sinta Wulandari, M.Kom.','Bu Sinta','198907212015042001','SW','amber',1,NULL,'2026-11-25 18:25:48','2026-11-25 18:25:48'),(3,3,'koordinator','dimas.pratama@alma.ac.id','$2y$10$Nge2WWBe4SwogQBHKfVBfee8k8vlLN2NXxKDkgrsEOL87yx9xD3Hu','Dimas Pratama, S.Kom.','Kak Dimas','2010511004','DP','indigo',1,NULL,'2026-11-25 18:25:48','2026-11-25 18:25:48');
+INSERT INTO `users` VALUES (1,1,'kepalalab','ahmad.rizki@alma.ac.id','$2y$10$Nge2WWBe4SwogQBHKfVBfee8k8vlLN2NXxKDkgrsEOL87yx9xD3Hu','Dr. Ahmad Rizki, M.Kom.','Pak Ahmad','198204152008121002','AR','blue',1,NULL,'2026-11-25 18:25:48','2026-11-25 18:25:48'),(2,2,'dosen','sinta.wulandari@alma.ac.id','$2y$10$Nge2WWBe4SwogQBHKfVBfee8k8vlLN2NXxKDkgrsEOL87yx9xD3Hu','Sinta Wulandari, M.Kom.','Bu Sinta','198907212015042001','SW','amber',1,NULL,'2026-11-25 18:25:48','2026-11-25 18:25:48'),(3,3,'laboran','dimas.pratama@alma.ac.id','$2y$10$Nge2WWBe4SwogQBHKfVBfee8k8vlLN2NXxKDkgrsEOL87yx9xD3Hu','Dimas Pratama, S.Kom.','Kak Dimas','2010511004','DP','indigo',1,NULL,'2026-11-25 18:25:48','2026-11-25 18:25:48');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

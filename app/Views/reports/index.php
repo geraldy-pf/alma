@@ -72,7 +72,7 @@
                         <th><?= esc($dm['role_name']) ?> (<?= esc($dm['initials']) ?>)</th>
                     <?php endforeach; ?>
                     <?php if ($hasConsensus): ?>
-                        <th>Total Borda</th>
+                        <th>Poin Borda</th>
                         <th>Rank Akhir</th>
                     <?php endif; ?>
                 </tr>
@@ -113,7 +113,7 @@
                         <?php endforeach; ?>
                         <?php if ($hasConsensus): ?>
                             <?php $bRow = $bordaMap[$cid] ?? null; ?>
-                            <td style="font-weight:800;color:var(--primary);"><?= $bRow ? number_format((float) $bRow['total_borda_points'], 0) . ' poin' : '-' ?></td>
+                            <td style="font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums;"><?= $bRow ? number_format((float) $bRow['total_borda_points'], 4) : '-' ?></td>
                             <td>
                                 <?php if ($bRow): ?>
                                     <span class="badge <?= $bRow['decision_status'] === 'terpilih' ? 'badge-emerald' : 'badge-slate' ?>">

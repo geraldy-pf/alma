@@ -571,8 +571,8 @@ class CreateAlmaSchema extends Migration
             ],
             'total_borda_points' => [
                 'type'       => 'DECIMAL',
-                'constraint' => '10,2',
-                'default'    => '0.00',
+                'constraint' => '12,6',
+                'default'    => '0.000000',
             ],
             'borda_weight_score' => [
                 'type'       => 'DECIMAL',
